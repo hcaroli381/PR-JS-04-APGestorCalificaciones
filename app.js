@@ -66,9 +66,6 @@ const mensajeError = document.querySelector("#mensaje");
 /* ==========================================================
    3) INICIALIZACIÓN (eventos)
    ========================================================== */
- function anadir() {
-     listaNotas.innerHTML += `<li>${notaInput.value}</li>`;
-      }
 /**
  * Función principal de inicio: registra eventos y pinta el estado inicial.
  * @returns {void}
@@ -78,19 +75,25 @@ function init() {
   // TODO: registrar el evento "Enter" en el input para que sea equivalente a añadir
     // TODO: pintar el estado inicial (lista + resumen)
     btnAgregar.addEventListener("click", () => {
-        anadir();
+        agregarNota();
     }); 
     btnOrdenAsc.addEventListener("click", () => {
-      
+      ordenarAsc();
     });
     btnOrdenDesc.addEventListener("click", () => {
-      
+      ordenarDesc();
     });
-    notaInput.addEventListener("enter", () => {
+    limpiar.addEventListener("click",() =>{
+      limpiarTodo();
+    });
+    notaInput.addEventListener("keydown", (event) => {
+      if(event.key === "Enter"){
+        agregarNota();
+      }
       
     });
     
-
+    render();
 }
 
 init();
@@ -113,17 +116,18 @@ function agregarNota() {
   // TODO: si es correcto, hacer push al array "notas"
   // TODO: limpiar el input y devolver el foco al input
     // TODO: llamar a render()
-    notaInput = Number(notaInput);
-    if (isNaN(notaInput)) {
+    const valorNota = Number(notaInput.value);
+    if (isNaN(valorNota)) {
         mensajeError.innerHTML = `No es un numero`;
         return;
     }
-    if (notaInput < 0 || notaInput > 10) {
+    if (valorNota < 0 || valorNota > 10) {
         mensajeError.innerHTML = `El numero no está entre 0 y 10`;
         return;
     }
-    notas.push(notaInput);
-    notaInput.remove();
+    notas.push(valorNota);
+    notaInput.value = "";
+    notaInput.focus();
     render();
 }
 
@@ -158,7 +162,7 @@ function ordenarDesc() {
 function limpiarTodo() {
   // TODO: vaciar el array de notas
     // TODO: llamar a render()
-    notas.fill(0,0,notas.length-1);
+    notas.length = 0;
     render();
 }
 
@@ -174,6 +178,8 @@ function limpiarTodo() {
  * @returns {void}
  */
 function render() {
+  pintarLista();
+  pintarResumen();
   // TODO: llamar a pintarLista()
   // TODO: llamar a pintarResumen()
 }
@@ -183,6 +189,10 @@ function render() {
  * @returns {void}
  */
 function pintarLista() {
+  listaNotas.innerHTML = "";
+  notas.forEach((notaInput)=>{
+    listaNotas.innerHTML += `<li>${notaInput}</li>`;
+  });
   // TODO: vaciar listaNotas (innerHTML)
   // TODO: recorrer "notas" y crear un <li> por cada nota
   // TODO: añadir cada <li> al <ul>
@@ -199,6 +209,17 @@ function pintarLista() {
  * @returns {void}
  */
 function pintarResumen() {
+  let resumen ="";
+  if(notas.length <1){
+    resumen = "Aún no hay notas";
+  }else{
+    resumen = `- Media ${calcularMedia(notas)}<br>
+    - Maximo ${calcularMax(notas)}<br>
+    - Minimo ${calcularMin(notas)}<br>
+    - Aprobados${contarAprobados(notas)}<br>
+    - Suspensos ${(notas.length)-contarAprobados(notas)}`;
+  }
+  txtResumen.innerHTML = resumen;
   // TODO: si no hay notas, mostrar "Aún no hay notas."
   // TODO: si hay notas, calcular todos los valores (media, max, min, etc.)
   // TODO: construir un texto resumen y asignarlo a txtResumen.textContent
@@ -215,6 +236,13 @@ function pintarResumen() {
  * @returns {number} Media de los valores.
  */
 function calcularMedia(array) {
+  let suma = 0;
+  let media = 0;
+  for(let i = 0;i < array.length;i++){
+    suma += array[i];
+  }
+  media = (suma/array.length);
+  return media;
   // TODO: sumar todos los elementos y dividir entre array.length
 }
 
@@ -224,6 +252,13 @@ function calcularMedia(array) {
  * @returns {number} Valor máximo.
  */
 function calcularMax(array) {
+  let valorMaximo = array[0];
+  for(let i =0;i < array.length;i++){
+    if(array[i]>valorMaximo){
+      valorMaximo = array[i];
+    }
+  }
+  return valorMaximo;
   // TODO: recorrer y guardar el máximo
 }
 
@@ -233,6 +268,13 @@ function calcularMax(array) {
  * @returns {number} Valor mínimo.
  */
 function calcularMin(array) {
+   let valorMinimo = array[0];
+  for(let i = 0;i < array.length;i++){
+    if(array[i]<valorMinimo){
+      valorMinimo = array[i];
+    }
+  }
+  return valorMinimo;
   // TODO: recorrer y guardar el mínimo
 }
 
@@ -242,8 +284,16 @@ function calcularMin(array) {
  * @returns {number} Número de aprobados.
  */
 function contarAprobados(array) {
+  let aprobados = array[0];
+  for(let i = 0;i < array.length;i++){
+    if(array[i]>=5){
+      aprobados++;
+    }
+  }
+  return aprobados;
   // TODO: recorrer y contar >= 5
 }
+
 
 
 /* ==========================================================
@@ -257,6 +307,11 @@ function contarAprobados(array) {
  * @returns {void}
  */
 function mostrarMensaje(texto) {
+  mensajeError.innerHTML = `${texto}`;
+  setTimeout(() => {
+        limpiarMensaje();
+
+    }, 2000); 
   // TODO: mostrar texto
   // TODO: programar que se borre después de X ms con setTimeout
   // TODO (opcional): si llega otro error antes de borrarse, evitar solapes
@@ -267,5 +322,5 @@ function mostrarMensaje(texto) {
  * @returns {void}
  */
 function limpiarMensaje() {
-
+  mensajeError.textContent = "";
 }
